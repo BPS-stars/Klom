@@ -1,0 +1,746 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dual System Protocol</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; }
+        
+        .fade-out {
+            animation: fadeOut 2s forwards;
+        }
+        
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.95); display: none; }
+        }
+
+        .breath-circle {
+            animation: breathe 16s infinite ease-in-out;
+            animation-play-state: paused;
+        }
+
+        @keyframes breathe {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.4); } 
+            50% { transform: scale(1.4); } 
+            75% { transform: scale(1); }   
+            100% { transform: scale(1); }  
+        }
+
+        .pulse-text {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body id="app-body" class="bg-black text-white min-h-screen transition-colors duration-700 pb-20">
+
+    <header id="app-header" class="border-b border-green-500 bg-black p-4 transition-colors duration-700 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div id="logo-icon" class="w-10 h-10 rounded bg-green-500 flex items-center justify-center">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <div>
+                    <h1 id="app-title" class="text-xl font-bold text-green-500 tracking-wider">BATMAN PROTOCOL</h1>
+                    <p id="app-subtitle" class="text-xs text-green-600 font-bold uppercase">Tactical Execution</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="flex gap-2 bg-black p-1 rounded border border-green-900">
+                    <button onclick="setMode('batman')" id="btn-batman" class="px-4 py-2 rounded text-xs font-bold bg-green-900 text-green-400 tracking-wider">
+                        BATMAN
+                    </button>
+                    <button onclick="setMode('jesus')" id="btn-jesus" class="px-4 py-2 rounded text-xs font-bold text-neutral-600 hover:text-white tracking-wider">
+                        JESUS
+                    </button>
+                </div>
+                <button onclick="openInfoModal()" class="text-green-500 hover:text-green-400 transition-colors" id="btn-info" aria-label="Information">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div id="info-modal" class="fixed inset-0 z-[100] modal-overlay hidden flex items-center justify-center p-4">
+        <div id="modal-content" class="bg-black border border-green-500 rounded p-6 max-w-lg w-full relative shadow-2xl shadow-green-900/20">
+            <button onclick="closeInfoModal()" class="absolute top-4 right-4 text-green-500 hover:text-white">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <h2 id="modal-title" class="text-2xl font-bold text-green-500 mb-4 tracking-wider">SYSTEM OVERVIEW</h2>
+            <div id="modal-body" class="text-white text-sm space-y-4 leading-relaxed">
+                <p>This application operates in two distinct modes. Each mode provides tools to manage different responses.</p>
+                <div class="p-4 border border-green-900 rounded bg-green-900/10">
+                    <strong class="text-green-400 block mb-1">BATMAN MODE</strong>
+                    Batman Mode focuses on tactical execution. You manage business decisions and build mental toughness. The protocol uses behavioral psychology and strict logic.
+                </div>
+                <div class="p-4 border border-blue-200 rounded bg-blue-50 text-black hidden" id="jesus-desc">
+                    <strong class="text-blue-600 block mb-1">JESUS MODE</strong>
+                    Jesus Mode focuses on ethical peace. You manage relationships and build internal calm. The protocol uses biblical teachings and emotional intelligence.
+                </div>
+            </div>
+            <button onclick="closeInfoModal()" id="modal-btn" class="mt-6 w-full bg-green-500 text-black font-bold py-3 rounded tracking-widest uppercase">Acknowledge</button>
+        </div>
+    </div>
+
+    <main class="max-w-6xl mx-auto p-4 py-8">
+
+        <div id="wrapper-batman" class="block space-y-8">
+            <div class="flex gap-2 border-b border-green-900 pb-2 overflow-x-auto">
+                <button onclick="showBatmanTab('b-identity')" id="tab-b-identity" class="px-4 py-2 text-sm font-bold text-green-500 border-b-2 border-green-500 uppercase tracking-wider">Identity</button>
+                <button onclick="showBatmanTab('b-execution')" id="tab-b-execution" class="px-4 py-2 text-sm font-bold text-green-800 hover:text-green-500 uppercase tracking-wider">Execution</button>
+                <button onclick="showBatmanTab('b-habits')" id="tab-b-habits" class="px-4 py-2 text-sm font-bold text-green-800 hover:text-green-500 uppercase tracking-wider">Habits</button>
+                <button onclick="showBatmanTab('b-alchemy')" id="tab-b-alchemy" class="px-4 py-2 text-sm font-bold text-green-800 hover:text-green-500 uppercase tracking-wider">Alchemy</button>
+            </div>
+
+            <section id="b-identity" class="grid grid-cols-1 md:grid-cols-2 gap-6 block">
+                <div class="p-6 rounded border border-green-900 bg-black">
+                    <h2 class="text-lg font-bold text-green-500 mb-2 uppercase tracking-wider">Identity Shift</h2>
+                    <p class="text-sm text-green-700 mb-4">Overwrite self limiting behaviors.</p>
+                    <div class="space-y-3">
+                        <button onclick="setIdentity('Creator')" class="w-full text-left p-4 rounded border border-green-500 bg-green-900/20 text-white font-bold tracking-wide">Professional Creator Profile</button>
+                        <button onclick="setIdentity('Elite')" class="w-full text-left p-4 rounded border border-green-900 bg-black text-green-600 font-bold hover:border-green-500 tracking-wide">Elite Performer Profile</button>
+                    </div>
+                </div>
+
+                <div class="p-6 rounded border border-green-900 bg-black flex flex-col items-center justify-center shadow-[0_0_15px_rgba(34,197,94,0.1)]">
+                    <h2 class="text-lg font-bold text-green-500 mb-2 uppercase tracking-wider">5 Second Launch Engine</h2>
+                    <p class="text-sm text-green-700 mb-6 text-center">Execute before doubt forms.</p>
+                    <div id="launch-timer" class="text-7xl font-black text-green-900 mb-6 font-mono">5</div>
+                    <button onclick="startLaunch()" id="btn-launch" class="bg-green-500 text-black px-8 py-3 rounded text-sm font-bold w-full uppercase tracking-widest">Initiate Sequence</button>
+                </div>
+
+                <div class="p-6 rounded border border-green-900 bg-black md:col-span-2">
+                    <h2 class="text-lg font-bold text-green-500 mb-2 uppercase tracking-wider">Chain Breaker</h2>
+                    <p class="text-sm text-green-700 mb-4">Destroy mental friction.</p>
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 py-6">
+                        <button id="chain-1" onclick="breakChain(1)" class="w-40 py-3 rounded-full border-2 border-green-900 bg-black text-green-600 font-bold text-xs tracking-widest hover:border-green-500">LIMITING BELIEF</button>
+                        <div id="link-1" class="w-8 h-1 bg-green-900"></div>
+                        <button id="chain-2" onclick="breakChain(2)" class="w-40 py-3 rounded-full border-2 border-green-900 bg-black text-green-600 font-bold text-xs tracking-widest hover:border-green-500">COMFORT TRAP</button>
+                        <div id="link-2" class="w-8 h-1 bg-green-900"></div>
+                        <button id="chain-3" onclick="breakChain(3)" class="w-40 py-3 rounded-full border-2 border-green-900 bg-black text-green-600 font-bold text-xs tracking-widest hover:border-green-500">FEAR OF FAILURE</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="b-execution" class="grid grid-cols-1 md:grid-cols-2 gap-6 hidden">
+                <div class="p-6 rounded border border-green-900 bg-black md:col-span-2">
+                    <h2 class="text-lg font-bold text-green-500 mb-2 uppercase tracking-wider">10/10/10 Decision Matrix</h2>
+                    <p class="text-sm text-green-700 mb-4">Calculate downstream consequences.</p>
+                    <input type="text" id="dec-input" placeholder="Enter pending decision" class="w-full bg-black border border-green-900 rounded p-3 text-sm text-green-400 mb-4 focus:border-green-500 outline-none">
+                    <button onclick="runBatmanDecision()" class="bg-green-500 text-black px-4 py-3 rounded text-sm font-bold w-full mb-6 uppercase tracking-widest">Analyze Outcome</button>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 hidden" id="dec-results">
+                        <div class="p-4 bg-black rounded border border-green-900">
+                            <span class="text-xs font-bold text-red-500 block mb-2 tracking-widest uppercase">10 Minutes</span>
+                            <p class="text-xs text-green-100">Emotional friction begins. Resist comfort.</p>
+                        </div>
+                        <div class="p-4 bg-black rounded border border-green-900">
+                            <span class="text-xs font-bold text-green-500 block mb-2 tracking-widest uppercase">10 Months</span>
+                            <p class="text-xs text-green-100">New systems finalize. Output increases.</p>
+                        </div>
+                        <div class="p-4 bg-black rounded border border-green-900">
+                            <span class="text-xs font-bold text-green-300 block mb-2 tracking-widest uppercase">10 Years</span>
+                            <p class="text-xs text-green-100">Structural foundation secures your legacy.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 rounded border border-green-900 bg-black">
+                    <h2 class="text-lg font-bold text-green-500 mb-2 uppercase tracking-wider">Action Loss Matrix</h2>
+                    <p class="text-sm text-green-700 mb-4">Measure the cost of delay.</p>
+                    <div class="space-y-4 mb-4">
+                        <input type="number" id="cost-val" placeholder="Project Value ($)" value="10000" class="w-full bg-black border border-green-900 rounded p-3 text-sm text-green-400 focus:border-green-500 outline-none">
+                        <input type="number" id="cost-days" placeholder="Days Delayed" value="14" class="w-full bg-black border border-green-900 rounded p-3 text-sm text-green-400 focus:border-green-500 outline-none">
+                    </div>
+                    <button onclick="runBatmanCost()" class="bg-green-500 text-black px-4 py-3 rounded text-sm font-bold w-full mb-4 uppercase tracking-widest">Calculate Loss</button>
+                    <div class="text-center p-4 bg-black rounded border border-green-900">
+                        <span id="cost-result" class="text-4xl font-black text-red-500 tracking-wider">$0</span>
+                    </div>
+                </div>
+
+                <div class="p-6 rounded border border-green-900 bg-black flex flex-col justify-center items-center">
+                    <h2 class="text-lg font-bold text-green-500 mb-2 uppercase tracking-wider w-full text-left">Dopamine Brake</h2>
+                    <p class="text-sm text-green-700 mb-4 w-full text-left">Pause impulses. Sit in silence.</p>
+                    <div class="flex flex-col items-center py-4 w-full">
+                        <div id="brake-timer" class="text-6xl font-black text-white mb-8 font-mono tracking-widest">03:00</div>
+                        <button id="btn-brake" onclick="toggleBatmanBrake()" class="bg-green-500 text-black px-8 py-3 rounded text-sm font-bold w-full uppercase tracking-widest">Engage Brake</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="b-habits" class="grid grid-cols-1 md:grid-cols-2 gap-6 hidden">
+                <div class="p-6 rounded border border-green-900 bg-black">
+                    <h2 class="text-lg font-bold text-green-400 mb-4 uppercase tracking-wider">Install Target Behavior</h2>
+                    <div class="space-y-4">
+                        <input type="text" placeholder="1. Make It Obvious" class="w-full bg-black border-b border-green-900 p-2 text-sm text-green-400 focus:border-green-500 outline-none">
+                        <input type="text" placeholder="2. Make It Attractive" class="w-full bg-black border-b border-green-900 p-2 text-sm text-green-400 focus:border-green-500 outline-none">
+                        <input type="text" placeholder="3. Make It Easy" class="w-full bg-black border-b border-green-900 p-2 text-sm text-green-400 focus:border-green-500 outline-none">
+                        <input type="text" placeholder="4. Make It Satisfying" class="w-full bg-black border-b border-green-900 p-2 text-sm text-green-400 focus:border-green-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="p-6 rounded border border-green-900 bg-black">
+                    <h2 class="text-lg font-bold text-red-500 mb-4 uppercase tracking-wider">Destroy Weak Behavior</h2>
+                    <div class="space-y-4">
+                        <input type="text" placeholder="1. Make It Invisible" class="w-full bg-black border-b border-green-900 p-2 text-sm text-green-400 focus:border-red-500 outline-none">
+                        <input type="text" placeholder="2. Make It Unattractive" class="w-full bg-black border-b border-green-900 p-2 text-sm text-green-400 focus:border-red-500 outline-none">
+                        <input type="text" placeholder="3. Make It Difficult" class="w-full bg-black border-b border-green-900 p-2 text-sm text-green-400 focus:border-red-500 outline-none">
+                        <input type="text" placeholder="4. Make It Unsatisfying" class="w-full bg-black border-b border-green-900 p-2 text-sm text-green-400 focus:border-red-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="p-6 rounded border border-green-900 bg-black md:col-span-2">
+                    <h2 class="text-lg font-bold text-green-500 mb-2 uppercase tracking-wider">Bamboo Growth Simulator</h2>
+                    <p class="text-sm text-green-700 mb-6">Effort compounds silently. Do not quit.</p>
+                    <div class="flex items-center gap-6">
+                        <div class="w-full bg-black rounded-full h-3 overflow-hidden border border-green-900">
+                            <div id="bamboo-bar" class="bg-green-500 h-3 transition-all duration-500 shadow-[0_0_10px_rgba(34,197,94,0.8)]" style="width: 10%"></div>
+                        </div>
+                        <span id="bamboo-year" class="text-sm font-bold text-green-400 whitespace-nowrap uppercase tracking-widest">Year 1</span>
+                    </div>
+                    <button onclick="growBamboo()" id="btn-bamboo" class="mt-8 bg-green-500 text-black px-4 py-3 rounded text-sm font-bold w-full uppercase tracking-widest">Nurture Roots</button>
+                </div>
+            </section>
+
+            <section id="b-alchemy" class="grid grid-cols-1 md:grid-cols-2 gap-6 hidden">
+                <div class="p-6 rounded border border-green-900 bg-black flex flex-col items-center justify-center">
+                    <h2 class="text-lg font-bold text-green-500 mb-2 uppercase tracking-wider w-full text-left">4-4-4-4 Box Breathing</h2>
+                    <p class="text-sm text-green-700 mb-8 w-full text-left">Regulate the nervous system.</p>
+                    <div class="relative w-32 h-32 flex items-center justify-center mb-8">
+                        <div id="box-breath" class="w-24 h-24 bg-black border-2 border-green-500 flex items-center justify-center text-green-400 font-bold text-xs tracking-widest transition-all duration-500">READY</div>
+                    </div>
+                    <button id="btn-box-breath" onclick="toggleBoxBreathing()" class="bg-green-500 text-black px-8 py-3 rounded text-sm font-bold w-full uppercase tracking-widest">Start Cycle</button>
+                </div>
+
+                <div class="p-6 rounded border border-green-900 bg-black flex flex-col items-center justify-center">
+                    <h2 class="text-lg font-bold text-green-500 mb-2 uppercase tracking-wider w-full text-left">Fear Exposure Engine</h2>
+                    <p class="text-sm text-green-700 mb-4 w-full text-left">Visualize the worst outcome. Neutralize fear.</p>
+                    <div class="text-center py-6 w-full">
+                        <div id="fear-timer" class="text-6xl font-black text-white mb-8 font-mono tracking-widest">05:00</div>
+                        <button id="btn-fear" onclick="toggleFearTimer()" class="bg-green-500 text-black px-8 py-3 rounded text-sm font-bold w-full uppercase tracking-widest">Expose Fear</button>
+                    </div>
+                </div>
+
+                <div class="p-6 rounded border border-green-900 bg-black md:col-span-2">
+                    <h2 class="text-lg font-bold text-green-500 mb-2 uppercase tracking-wider">Stress Reallocation</h2>
+                    <p class="text-sm text-green-700 mb-6">Convert friction into forward action.</p>
+                    <input type="text" placeholder="State the current pressure" class="w-full bg-black border border-green-900 rounded p-3 text-sm text-green-400 mb-4 focus:border-green-500 outline-none">
+                    <input type="text" placeholder="Assign physical action to resolve pressure" class="w-full bg-black border border-green-900 rounded p-3 text-sm text-green-400 mb-6 focus:border-green-500 outline-none">
+                    <button class="bg-green-500 text-black px-4 py-3 rounded text-sm font-bold w-full uppercase tracking-widest">Reframe Protocol</button>
+                </div>
+            </section>
+        </div>
+
+        <div id="wrapper-jesus" class="hidden space-y-8">
+            <div class="flex gap-2 border-b border-blue-200 pb-2 overflow-x-auto">
+                <button onclick="showJesusTab('j-ethics')" id="tab-j-ethics" class="px-4 py-2 text-sm font-bold text-blue-600 border-b-2 border-blue-600">Core Ethics</button>
+                <button onclick="showJesusTab('j-peace')" id="tab-j-peace" class="px-4 py-2 text-sm font-bold text-gray-500">Mental Peace</button>
+                <button onclick="showJesusTab('j-relations')" id="tab-j-relations" class="px-4 py-2 text-sm font-bold text-gray-500">Relationships</button>
+            </div>
+
+            <section id="j-ethics" class="grid grid-cols-1 md:grid-cols-2 gap-6 block">
+                <div class="p-6 rounded border border-blue-100 bg-white shadow-sm">
+                    <h2 class="text-lg font-bold text-blue-600 mb-2">The Speck & The Plank</h2>
+                    <p class="text-sm text-gray-600 mb-4">Examine your own flaws first. Stop outrage.</p>
+                    <input type="text" id="speck-input" placeholder="State their flaw" class="w-full bg-gray-50 border border-gray-200 rounded p-3 text-sm text-gray-800 mb-4 outline-none focus:border-blue-500">
+                    <div id="plank-container" class="hidden mb-4">
+                        <input type="text" id="plank-input" placeholder="State your flaw" class="w-full bg-red-50 border border-red-200 rounded p-3 text-sm text-gray-800 outline-none focus:border-red-500">
+                    </div>
+                    <button id="btn-plank" onclick="runJesusPlank()" class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-bold w-full">Evaluate</button>
+                    <div id="plank-msg" class="hidden mt-4 p-4 bg-blue-50 text-blue-800 text-xs font-bold rounded text-center">Internal purity restored.</div>
+                </div>
+
+                <div class="p-6 rounded border border-blue-100 bg-white shadow-sm">
+                    <h2 class="text-lg font-bold text-blue-600 mb-2">Seventy-Seven Forgiveness</h2>
+                    <p class="text-sm text-gray-600 mb-4">Forgive limitlessly. Release the burden.</p>
+                    <input type="text" id="forgive-input" placeholder="Name the offense" class="w-full bg-gray-50 border border-gray-200 rounded p-3 text-sm text-gray-800 mb-4 outline-none focus:border-blue-500">
+                    <button onclick="runJesusForgive()" class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-bold w-full mb-4">Forgive Completely</button>
+                    <div class="flex justify-between items-center px-2">
+                        <span class="text-xs font-bold text-gray-500">Pardons Issued</span>
+                        <span id="forgive-count" class="text-sm font-bold text-blue-600">0</span>
+                    </div>
+                </div>
+
+                <div class="p-6 rounded border border-blue-100 bg-white shadow-sm">
+                    <h2 class="text-lg font-bold text-blue-600 mb-2">Secret Deeds Tracker</h2>
+                    <p class="text-sm text-gray-600 mb-4">Do good in total secrecy. Preserve authenticity.</p>
+                    <input type="text" id="deed-input" placeholder="Log your hidden act of kindness" class="w-full bg-gray-50 border border-gray-200 rounded p-3 text-sm text-gray-800 mb-4 outline-none focus:border-blue-500">
+                    <button onclick="runSecretDeed()" class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-bold w-full">Seal Record</button>
+                </div>
+
+                <div class="p-6 rounded border border-blue-100 bg-white shadow-sm">
+                    <h2 class="text-lg font-bold text-blue-600 mb-2">Reject Materialism</h2>
+                    <p class="text-sm text-gray-600 mb-4">Store eternal treasures. Break greed.</p>
+                    <button onclick="alertAction('Sell excess items. Give the capital to the poor.')" class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-bold w-full mb-2">Audit Possessions</button>
+                    <button onclick="alertAction('Review your budget. Increase your giving percentage today.')" class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-bold w-full">Audit Generosity</button>
+                </div>
+            </section>
+
+            <section id="j-peace" class="grid grid-cols-1 md:grid-cols-2 gap-6 hidden">
+                <div class="p-6 rounded border border-blue-100 bg-white shadow-sm">
+                    <h2 class="text-lg font-bold text-blue-600 mb-2">Gethsemane Surrender</h2>
+                    <p class="text-sm text-gray-600 mb-4">Voice raw anxiety. Surrender control.</p>
+                    <textarea id="anxiety-input" rows="3" placeholder="State your deep dread" class="w-full bg-gray-50 border border-gray-200 rounded p-3 text-sm text-gray-800 mb-4 outline-none focus:border-blue-500"></textarea>
+                    <button onclick="runJesusSurrender()" class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-bold w-full mb-4">Release Control</button>
+                    <div id="surrender-msg" class="hidden p-4 bg-blue-50 text-blue-800 text-sm font-bold rounded text-center italic">"Not my will, but yours be done."</div>
+                </div>
+
+                <div class="p-6 rounded border border-blue-100 bg-white shadow-sm flex flex-col items-center justify-center">
+                    <h2 class="text-lg font-bold text-blue-600 mb-2">The Presence Anchor</h2>
+                    <p class="text-sm text-gray-600 mb-6 text-center">Stop frantic productivity. Sit perfectly still.</p>
+                    <div class="relative w-32 h-32 flex items-center justify-center mb-6">
+                        <div id="breath-circle" class="w-20 h-20 rounded-full bg-blue-200 absolute"></div>
+                        <div class="w-16 h-16 rounded-full bg-blue-600 flex items-center justify-center z-10">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </div>
+                    </div>
+                    <button id="btn-presence" onclick="toggleJesusPresence()" class="bg-blue-600 text-white px-8 py-3 rounded text-sm font-bold w-full">Anchor Focus</button>
+                </div>
+
+                <div class="p-6 rounded border border-blue-100 bg-white shadow-sm">
+                    <h2 class="text-lg font-bold text-blue-600 mb-2">Philippians 4:8 Diet</h2>
+                    <p class="text-sm text-gray-600 mb-4">Curate your thoughts. Reject internet outrage.</p>
+                    <input type="text" id="diet-input" placeholder="Identify current negative thought" class="w-full bg-gray-50 border border-gray-200 rounded p-3 text-sm text-gray-800 mb-4 outline-none focus:border-blue-500">
+                    <button onclick="runMentalDiet()" class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-bold w-full">Purify Mindset</button>
+                    <div id="diet-msg" class="hidden mt-4 text-sm text-gray-600 font-bold text-center">Focus on whatever is true, noble, right, pure, lovely, and admirable.</div>
+                </div>
+
+                <div class="p-6 rounded border border-blue-100 bg-white shadow-sm">
+                    <h2 class="text-lg font-bold text-blue-600 mb-2">Anti-Anxiety Check</h2>
+                    <p class="text-sm text-gray-600 mb-4">Security requires eternal realities.</p>
+                    <input type="text" placeholder="State current worry" class="w-full bg-gray-50 border border-gray-200 rounded p-3 text-sm text-gray-800 mb-4 outline-none focus:border-blue-500">
+                    <button onclick="alertAction('Did worrying add a single hour to your life? Stop projecting fear into the future.')" class="bg-red-500 text-white px-4 py-2 rounded text-sm font-bold w-full">Question Reality</button>
+                </div>
+            </section>
+
+            <section id="j-relations" class="grid grid-cols-1 md:grid-cols-2 gap-6 hidden">
+                <div class="p-6 rounded border border-blue-100 bg-white shadow-sm">
+                    <h2 class="text-lg font-bold text-blue-600 mb-2">James 1:19 Filter</h2>
+                    <p class="text-sm text-gray-600 mb-4">Quick to listen. Slow to speak.</p>
+                    <textarea id="reply-input" rows="3" placeholder="Draft your angry reply" class="w-full bg-gray-50 border border-gray-200 rounded p-3 text-sm text-gray-800 mb-4 outline-none focus:border-blue-500"></textarea>
+                    <button id="btn-reply" onclick="runReplyFilter()" class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-bold w-full">Send Response</button>
+                </div>
+
+                <div class="p-6 rounded border border-blue-100 bg-white shadow-sm">
+                    <h2 class="text-lg font-bold text-blue-600 mb-2">Galatians 3:28 Unity</h2>
+                    <p class="text-sm text-gray-600 mb-4">Dismantle political tribalism.</p>
+                    <div class="p-4 bg-gray-50 rounded border border-gray-200 mb-4 text-sm text-gray-800">
+                        View opponents through shared humanity. Opposing viewpoints require intellectual humility.
+                    </div>
+                    <button onclick="alertAction('Acknowledge their inherent value regardless of their political stance.')" class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-bold w-full">Drop Weapons</button>
+                </div>
+
+                <div class="p-6 rounded border border-blue-100 bg-white shadow-sm">
+                    <h2 class="text-lg font-bold text-blue-600 mb-2">Toxic Boundary Check</h2>
+                    <p class="text-sm text-gray-600 mb-4">Walk away from manipulative people.</p>
+                    <button onclick="alertAction('Shake the dust off your feet. Remove yourself from spaces that reject truth.')" class="bg-gray-800 text-white px-4 py-2 rounded text-sm font-bold w-full">Enforce Boundary</button>
+                </div>
+
+                <div class="p-6 rounded border border-blue-100 bg-white shadow-sm">
+                    <h2 class="text-lg font-bold text-blue-600 mb-2">Ecclesiastes Community</h2>
+                    <p class="text-sm text-gray-600 mb-4">Two are better than one. Build face-to-face connections.</p>
+                    <button onclick="alertAction('Contact a friend immediately. Schedule a physical meeting.')" class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-bold w-full">Initiate Contact</button>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+
+    <script>
+        function openInfoModal() {
+            const modal = document.getElementById('info-modal');
+            const isBatman = document.getElementById('wrapper-batman').classList.contains('block');
+            
+            const modalContent = document.getElementById('modal-content');
+            const modalTitle = document.getElementById('modal-title');
+            const modalBtn = document.getElementById('modal-btn');
+            const btnInfo = document.getElementById('btn-info');
+            const jesusDesc = document.getElementById('jesus-desc');
+            
+            if (isBatman) {
+                modalContent.className = "bg-black border border-green-500 rounded p-6 max-w-lg w-full relative shadow-2xl shadow-green-900/20";
+                modalTitle.className = "text-2xl font-bold text-green-500 mb-4 tracking-wider";
+                modalBtn.className = "mt-6 w-full bg-green-500 text-black font-bold py-3 rounded tracking-widest uppercase";
+                btnInfo.className = "text-green-500 hover:text-green-400 transition-colors";
+                jesusDesc.classList.add('hidden');
+                document.getElementById('modal-body').classList.replace('text-black', 'text-white');
+            } else {
+                modalContent.className = "bg-white border border-blue-600 rounded p-6 max-w-lg w-full relative shadow-2xl shadow-blue-900/20";
+                modalTitle.className = "text-2xl font-bold text-blue-600 mb-4 tracking-wider";
+                modalBtn.className = "mt-6 w-full bg-blue-600 text-white font-bold py-3 rounded tracking-widest uppercase";
+                btnInfo.className = "text-blue-600 hover:text-blue-500 transition-colors";
+                jesusDesc.classList.remove('hidden');
+                document.getElementById('modal-body').classList.replace('text-white', 'text-black');
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeInfoModal() {
+            document.getElementById('info-modal').classList.add('hidden');
+        }
+
+        function showToast(message, isDark = true) {
+            const toast = document.createElement('div');
+            const style = isDark ? 'bg-black text-green-500 border border-green-500 tracking-wide' : 'bg-white text-blue-600 border border-blue-600 shadow-lg tracking-wide';
+            toast.className = `p-3 rounded text-sm font-bold ${style} transition-all duration-300 transform translate-y-4 opacity-0`;
+            toast.textContent = message;
+            
+            document.getElementById('toast-container').appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            }, 10);
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function alertAction(msg) {
+            const isDark = document.getElementById('wrapper-batman').classList.contains('block');
+            showToast(msg, isDark);
+        }
+
+        function setMode(mode) {
+            const body = document.getElementById('app-body');
+            const header = document.getElementById('app-header');
+            const title = document.getElementById('app-title');
+            const subtitle = document.getElementById('app-subtitle');
+            const logo = document.getElementById('logo-icon');
+            const btnInfo = document.getElementById('btn-info');
+            
+            const btnBatman = document.getElementById('btn-batman');
+            const btnJesus = document.getElementById('btn-jesus');
+            
+            const wrapBatman = document.getElementById('wrapper-batman');
+            const wrapJesus = document.getElementById('wrapper-jesus');
+
+            if (mode === 'batman') {
+                body.className = "bg-black text-white min-h-screen transition-colors duration-700 pb-20";
+                header.className = "border-b border-green-500 bg-black p-4 transition-colors duration-700 sticky top-0 z-50";
+                title.textContent = "BATMAN PROTOCOL";
+                title.className = "text-xl font-bold text-green-500 tracking-wider";
+                subtitle.textContent = "Tactical Execution";
+                subtitle.className = "text-xs text-green-600 font-bold uppercase";
+                logo.className = "w-10 h-10 rounded bg-green-500 flex items-center justify-center";
+                logo.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+                btnInfo.className = "text-green-500 hover:text-green-400 transition-colors";
+                
+                btnBatman.className = "px-4 py-2 rounded text-xs font-bold bg-green-900 text-green-400 tracking-wider";
+                btnJesus.className = "px-4 py-2 rounded text-xs font-bold text-neutral-600 hover:text-white tracking-wider";
+                
+                wrapBatman.classList.remove('hidden');
+                wrapBatman.classList.add('block');
+                wrapJesus.classList.remove('block');
+                wrapJesus.classList.add('hidden');
+                showToast("Tactical interface active.", true);
+            } else {
+                body.className = "bg-stone-50 text-gray-900 min-h-screen transition-colors duration-700 pb-20";
+                header.className = "border-b border-blue-200 bg-white p-4 transition-colors duration-700 sticky top-0 z-50";
+                title.textContent = "JESUS SANCTUARY";
+                title.className = "text-xl font-bold text-blue-600 tracking-wider";
+                subtitle.textContent = "Ethical Peace";
+                subtitle.className = "text-xs text-blue-400 font-bold uppercase";
+                logo.className = "w-10 h-10 rounded bg-blue-600 flex items-center justify-center";
+                logo.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M7 7h10"/></svg>`;
+                btnInfo.className = "text-blue-600 hover:text-blue-500 transition-colors";
+                
+                btnJesus.className = "px-4 py-2 rounded text-xs font-bold bg-blue-100 text-blue-600 tracking-wider";
+                btnBatman.className = "px-4 py-2 rounded text-xs font-bold text-gray-400 hover:text-gray-600 tracking-wider";
+                
+                wrapJesus.classList.remove('hidden');
+                wrapJesus.classList.add('block');
+                wrapBatman.classList.remove('block');
+                wrapBatman.classList.add('hidden');
+                showToast("Sanctuary interface active.", false);
+            }
+        }
+
+        function showBatmanTab(target) {
+            const tabs = ['b-identity', 'b-execution', 'b-habits', 'b-alchemy'];
+            tabs.forEach(t => {
+                document.getElementById(t).classList.replace('block', 'hidden');
+                document.getElementById('tab-' + t).className = "px-4 py-2 text-sm font-bold text-green-800 hover:text-green-500 uppercase tracking-wider";
+            });
+            document.getElementById(target).classList.replace('hidden', 'block');
+            document.getElementById('tab-' + target).className = "px-4 py-2 text-sm font-bold text-green-500 border-b-2 border-green-500 uppercase tracking-wider";
+        }
+
+        function showJesusTab(target) {
+            const tabs = ['j-ethics', 'j-peace', 'j-relations'];
+            tabs.forEach(t => {
+                document.getElementById(t).classList.replace('block', 'hidden');
+                document.getElementById('tab-' + t).className = "px-4 py-2 text-sm font-bold text-gray-500";
+            });
+            document.getElementById(target).classList.replace('hidden', 'block');
+            document.getElementById('tab-' + target).className = "px-4 py-2 text-sm font-bold text-blue-600 border-b-2 border-blue-600";
+        }
+
+        function setIdentity(name) {
+            showToast(`Identity locked to: ${name}.`, true);
+        }
+
+        function startLaunch() {
+            let count = 5;
+            const display = document.getElementById('launch-timer');
+            const btn = document.getElementById('btn-launch');
+            btn.disabled = true;
+            
+            const timer = setInterval(() => {
+                count--;
+                display.textContent = count;
+                if (count <= 0) {
+                    clearInterval(timer);
+                    display.textContent = "LAUNCH";
+                    display.classList.add('text-green-500');
+                    showToast("Execute immediate action.", true);
+                    setTimeout(() => {
+                        display.textContent = "5";
+                        display.classList.remove('text-green-500');
+                        btn.disabled = false;
+                    }, 2000);
+                }
+            }, 1000);
+        }
+
+        function breakChain(id) {
+            const chain = document.getElementById(`chain-${id}`);
+            chain.classList.replace('border-green-900', 'border-red-500');
+            chain.classList.replace('text-green-600', 'text-red-500');
+            chain.style.opacity = '0.3';
+            showToast("Mental chain shattered.", true);
+        }
+
+        function runBatmanDecision() {
+            const input = document.getElementById('dec-input').value;
+            if (input === "") return;
+            document.getElementById('dec-results').classList.remove('hidden');
+        }
+
+        function runBatmanCost() {
+            const val = parseFloat(document.getElementById('cost-val').value) || 0;
+            const days = parseInt(document.getElementById('cost-days').value) || 0;
+            const daily = val / 365;
+            const loss = Math.round(daily * days * 3.5); 
+            document.getElementById('cost-result').textContent = "$" + loss.toLocaleString();
+        }
+
+        let brakeTimer = null;
+        let brakeTime = 180;
+        function toggleBatmanBrake() {
+            const btn = document.getElementById('btn-brake');
+            const display = document.getElementById('brake-timer');
+            if (brakeTimer) {
+                clearInterval(brakeTimer);
+                brakeTimer = null;
+                btn.textContent = "Resume Brake";
+            } else {
+                btn.textContent = "Pause Brake";
+                brakeTimer = setInterval(() => {
+                    brakeTime--;
+                    const m = Math.floor(brakeTime / 60).toString().padStart(2, '0');
+                    const s = (brakeTime % 60).toString().padStart(2, '0');
+                    display.textContent = `${m}:${s}`;
+                    if (brakeTime <= 0) {
+                        clearInterval(brakeTimer);
+                        brakeTimer = null;
+                        display.textContent = "EXECUTE";
+                        btn.textContent = "Reset";
+                        brakeTime = 180;
+                    }
+                }, 1000);
+            }
+        }
+
+        let bambooYear = 1;
+        function growBamboo() {
+            bambooYear++;
+            const bar = document.getElementById('bamboo-bar');
+            const label = document.getElementById('bamboo-year');
+            const btn = document.getElementById('btn-bamboo');
+            
+            if (bambooYear <= 4) {
+                bar.style.width = `${bambooYear * 20}%`;
+                label.textContent = `Year ${bambooYear}`;
+                showToast("Roots expanding underground.", true);
+            } else if (bambooYear === 5) {
+                bar.style.width = "100%";
+                label.textContent = "Year 5 (Breakthrough)";
+                btn.disabled = true;
+                btn.textContent = "Growth Complete";
+                showToast("Bamboo breaks the surface.", true);
+            }
+        }
+
+        let boxTimer = null;
+        let boxPhase = 0;
+        function toggleBoxBreathing() {
+            const btn = document.getElementById('btn-box-breath');
+            const box = document.getElementById('box-breath');
+            
+            if (boxTimer) {
+                clearInterval(boxTimer);
+                boxTimer = null;
+                btn.textContent = "Start Cycle";
+                box.textContent = "READY";
+            } else {
+                btn.textContent = "Stop Cycle";
+                runBoxStep(box);
+                boxTimer = setInterval(() => runBoxStep(box), 4000);
+            }
+        }
+        function runBoxStep(box) {
+            const phases = ["INHALE", "HOLD", "EXHALE", "HOLD"];
+            box.textContent = phases[boxPhase];
+            boxPhase = (boxPhase + 1) % 4;
+        }
+
+        let fearTimerVal = null;
+        let fearSeconds = 300;
+        function toggleFearTimer() {
+            const btn = document.getElementById('btn-fear');
+            const display = document.getElementById('fear-timer');
+            if (fearTimerVal) {
+                clearInterval(fearTimerVal);
+                fearTimerVal = null;
+                btn.textContent = "Resume Exposure";
+            } else {
+                btn.textContent = "Pause";
+                fearTimerVal = setInterval(() => {
+                    fearSeconds--;
+                    const m = Math.floor(fearSeconds / 60).toString().padStart(2, '0');
+                    const s = (fearSeconds % 60).toString().padStart(2, '0');
+                    display.textContent = `${m}:${s}`;
+                    if (fearSeconds <= 0) {
+                        clearInterval(fearTimerVal);
+                        fearTimerVal = null;
+                        display.textContent = "00:00";
+                    }
+                }, 1000);
+            }
+        }
+
+        let plankStep = 1;
+        function runJesusPlank() {
+            const speck = document.getElementById('speck-input');
+            const plankCon = document.getElementById('plank-container');
+            const plank = document.getElementById('plank-input');
+            const msg = document.getElementById('plank-msg');
+            const btn = document.getElementById('btn-plank');
+
+            if (plankStep === 1 && speck.value !== "") {
+                plankCon.classList.remove('hidden');
+                speck.disabled = true;
+                btn.textContent = "Remove The Plank";
+                plankStep = 2;
+            } else if (plankStep === 2 && plank.value !== "") {
+                speck.value = "";
+                plank.value = "";
+                speck.disabled = false;
+                plankCon.classList.add('hidden');
+                msg.classList.remove('hidden');
+                btn.textContent = "Evaluate";
+                plankStep = 1;
+                setTimeout(() => { msg.classList.add('hidden'); }, 4000);
+            }
+        }
+
+        let forgiveCount = 0;
+        function runJesusForgive() {
+            const input = document.getElementById('forgive-input');
+            if (input.value === "") return;
+            forgiveCount++;
+            document.getElementById('forgive-count').textContent = forgiveCount;
+            input.classList.add('fade-out');
+            setTimeout(() => {
+                input.value = "";
+                input.classList.remove('fade-out');
+            }, 2000);
+        }
+
+        function runSecretDeed() {
+            const input = document.getElementById('deed-input');
+            if (input.value === "") return;
+            input.classList.add('fade-out');
+            showToast("Record sealed from public view.", false);
+            setTimeout(() => {
+                input.value = "";
+                input.classList.remove('fade-out');
+            }, 2000);
+        }
+
+        function runJesusSurrender() {
+            const input = document.getElementById('anxiety-input');
+            const msg = document.getElementById('surrender-msg');
+            if (input.value === "") return;
+            input.classList.add('fade-out');
+            setTimeout(() => {
+                input.value = "";
+                input.classList.remove('fade-out');
+                input.style.display = 'none';
+                msg.classList.remove('hidden');
+            }, 2000);
+            setTimeout(() => {
+                input.style.display = 'block';
+                msg.classList.add('hidden');
+            }, 6000);
+        }
+
+        let presenceActive = false;
+        function toggleJesusPresence() {
+            const circle = document.getElementById('breath-circle');
+            const btn = document.getElementById('btn-presence');
+            if (presenceActive) {
+                circle.classList.remove('breath-circle');
+                btn.textContent = "Anchor Focus";
+                presenceActive = false;
+            } else {
+                circle.classList.add('breath-circle');
+                circle.style.animationPlayState = "running";
+                btn.textContent = "Release Focus";
+                presenceActive = true;
+            }
+        }
+
+        function runMentalDiet() {
+            const input = document.getElementById('diet-input');
+            if (input.value === "") return;
+            document.getElementById('diet-msg').classList.remove('hidden');
+            input.value = "";
+        }
+
+        function runReplyFilter() {
+            const btn = document.getElementById('btn-reply');
+            btn.disabled = true;
+            btn.textContent = "Enforcing 10 Second Delay...";
+            setTimeout(() => {
+                btn.textContent = "Send Response";
+                btn.disabled = false;
+                showToast("Are you still angry? Proceed carefully.", false);
+            }, 10000);
+        }
+    </script>
+</body>
+</html>
+
+
+```
